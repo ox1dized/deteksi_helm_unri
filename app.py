@@ -22,12 +22,12 @@ last_capture_time = 0  # Menyimpan waktu terakhir kamera menjepret pelanggar
 counted_ids = set()
 violation_ids = set() # Untuk melacak siapa saja yang sudah difoto (agar tidak difoto berkali-kali)
 compliant_ids = set() # Untuk melacak siapa yang awalnya ditebak berhelm
-last_detection_time = 0  # <--- TAMBAHKAN BARIS INI
+last_detection_time = 0
 stats = {"helmet": 0, "no_helmet": 0, "total": 0}
 violation_logs = []
 last_frame = None
 is_paused = False  
-paused_base64_cache = None # Menambahkan variabel untuk menyimpan base64 saat jeda agar CPU tidak bekerja keras
+pause_base64_cache = None # Menambahkan variabel untuk menyimpan base64 saat jeda agar CPU tidak bekerja keras
 
 if not os.path.exists('snapshots'):
     os.makedirs('snapshots')
@@ -88,7 +88,7 @@ def process_frame():
 
         # Measure inference time separately
         infer_start = time.time()
-        results = model.track(frame, persist=True, verbose=False, conf=0.3, iou=0.45)
+        results = model(frame, persist=True, verbose=False, conf=0.3, iou=0.45)
         infer_end = time.time()
         inference_time = infer_end - infer_start
 
@@ -242,7 +242,7 @@ def process_frame():
         print(f"Error processing frame: {e}")
         return jsonify({"error": "Failed to process frame"}), 500
 
-# FITUR BARU 3: Rute untuk Reset Data Harian
+# FITUR Rute untuk Reset Data Harian
 @app.route('/reset_stats', methods=['POST'])
 def reset_stats():
     global stats, violation_logs, counted_ids, violation_ids, compliant_ids
@@ -253,7 +253,7 @@ def reset_stats():
     compliant_ids = set()
     return jsonify({"status": "success", "message": "Sistem direset ke nol."})
 
-# FITUR BARU 4: Rute untuk Ekspor Rekapan ke TXT
+# FITUR Rute untuk Ekspor Rekapan ke TXT
 @app.route('/export_log')
 def export_log():
     date_str = datetime.now().strftime('%Y-%m-%d')
